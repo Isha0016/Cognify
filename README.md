@@ -554,11 +554,11 @@ If you would like to contribute:
 
 **Project:** Cognify-AI Powered Learning Assistant
 
-**Live Application:** [Visit ProcureAxis](https://procure-axis.vercel.app/)
+**Live Application:** [Visit Cognify](https://cognify-svl6.onrender.com/)
 
 **GitHub Profile:** [View Profile](https://github.com/Isha0016)
 
-**Source Code:** [ProcureAxis Repository](https://github.com/Isha0016/ProcureAxis.git)
+**Source Code:** [Cognify Repository](https://github.com/Isha0016/Cognify.git/)
 
 ---
 
