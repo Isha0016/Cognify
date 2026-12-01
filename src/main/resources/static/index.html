@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cognify</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      var saved = localStorage.getItem('studybuddy-theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="app-header">
+    <div class="header-top-row">
+      <h1>Cognify</h1>
+      <button type="button" id="theme-toggle-button" class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+    </div>
+    <p class="app-subtitle">Upload your course notes, ask grounded questions, and generate flashcards.</p>
+  </header>
+
+  <nav class="tab-nav" role="tablist" aria-label="Cognify sections">
+    <button type="button" class="tab-button" role="tab" data-tab="settings" aria-selected="true">⚙ Settings</button>
+    <button type="button" class="tab-button" role="tab" data-tab="upload" aria-selected="false">📄 Upload</button>
+    <button type="button" class="tab-button" role="tab" data-tab="tutor" aria-selected="false">💬 Ask Tutor</button>
+    <button type="button" class="tab-button" role="tab" data-tab="flashcard" aria-selected="false">🗂 Flashcards</button>
+    <button type="button" class="tab-button" role="tab" data-tab="quiz" aria-selected="false">📝 Quiz</button>
+    <button type="button" class="tab-button" role="tab" data-tab="progress" aria-selected="false">📊 Progress</button>
+  </nav>
+
+  <main id="main-content">
+
+    <!-- ============ 0. Settings ============ -->
+    <section class="card" id="tab-panel-settings" aria-labelledby="settings-heading">
+      <h2 id="settings-heading">API Keys</h2>
+      <p class="section-hint">Keys are stored on this server only, verified against the real provider before saving, and never sent back to your browser.</p>
+
+      <div class="settings-provider-select">
+        <label for="settings-chat-provider-select">Chat provider <span class="optional">(powers Tutor, Flashcards, Quiz)</span></label>
+        <select id="settings-chat-provider-select">
+          <option value="claude">Claude (Anthropic)</option>
+          <option value="groq">Groq (free tier)</option>
+          <option value="openrouter">OpenRouter (free-tier models)</option>
+          <option value="gemini">Gemini (Google AI, free tier)</option>
+        </select>
+      </div>
+
+      <div class="settings-provider-select">
+        <label for="settings-embedding-provider-select">Embedding provider <span class="optional">(powers document search)</span></label>
+        <select id="settings-embedding-provider-select">
+          <option value="openai">OpenAI</option>
+          <option value="gemini">Gemini (Google AI, free tier)</option>
+        </select>
+      </div>
+
+      <div class="settings-key-panel">
+        <h3>Claude (Anthropic)</h3>
+        <div class="settings-status">
+          <span class="classification-badge" id="settings-claude-badge">Checking&hellip;</span>
+          <span id="settings-claude-masked"></span>
+        </div>
+        <div class="settings-key-row">
+          <div class="settings-input-wrapper">
+            <input type="password" id="settings-claude-input" placeholder="sk-ant-..." autocomplete="off" />
+            <button type="button" class="settings-show-toggle" id="settings-claude-show" aria-label="Show key">👁</button>
+          </div>
+          <button type="button" id="settings-claude-save">Save &amp; Verify</button>
+          <button type="button" id="settings-claude-clear" class="secondary" hidden>Clear</button>
+        </div>
+        <div id="settings-claude-message" class="field-error" role="alert"></div>
+      </div>
+
+      <div class="settings-key-panel">
+        <h3>Groq <span class="optional">(free tier)</span></h3>
+        <div class="settings-status">
+          <span class="classification-badge" id="settings-groq-badge">Checking&hellip;</span>
+          <span id="settings-groq-masked"></span>
+        </div>
+        <div class="settings-key-row">
+          <div class="settings-input-wrapper">
+            <input type="password" id="settings-groq-input" placeholder="gsk_..." autocomplete="off" />
+            <button type="button" class="settings-show-toggle" id="settings-groq-show" aria-label="Show key">👁</button>
+          </div>
+          <button type="button" id="settings-groq-save">Save &amp; Verify</button>
+          <button type="button" id="settings-groq-clear" class="secondary" hidden>Clear</button>
+        </div>
+        <div id="settings-groq-message" class="field-error" role="alert"></div>
+      </div>
+
+      <div class="settings-key-panel">
+        <h3>OpenRouter <span class="optional">(free-tier models)</span></h3>
+        <div class="settings-status">
+          <span class="classification-badge" id="settings-openrouter-badge">Checking&hellip;</span>
+          <span id="settings-openrouter-masked"></span>
+        </div>
+        <div class="settings-key-row">
+          <div class="settings-input-wrapper">
+            <input type="password" id="settings-openrouter-input" placeholder="sk-or-v1-..." autocomplete="off" />
+            <button type="button" class="settings-show-toggle" id="settings-openrouter-show" aria-label="Show key">👁</button>
+          </div>
+          <button type="button" id="settings-openrouter-save">Save &amp; Verify</button>
+          <button type="button" id="settings-openrouter-clear" class="secondary" hidden>Clear</button>
+        </div>
+        <div id="settings-openrouter-message" class="field-error" role="alert"></div>
+      </div>
+
+      <div class="settings-key-panel">
+        <h3>Gemini <span class="optional">(Google AI, free tier &mdash; powers chat and/or embeddings)</span></h3>
+        <div class="settings-status">
+          <span class="classification-badge" id="settings-gemini-badge">Checking&hellip;</span>
+          <span id="settings-gemini-masked"></span>
+        </div>
+        <div class="settings-key-row">
+          <div class="settings-input-wrapper">
+            <input type="password" id="settings-gemini-input" placeholder="AIza..." autocomplete="off" />
+            <button type="button" class="settings-show-toggle" id="settings-gemini-show" aria-label="Show key">👁</button>
+          </div>
+          <button type="button" id="settings-gemini-save">Save &amp; Verify</button>
+          <button type="button" id="settings-gemini-clear" class="secondary" hidden>Clear</button>
+        </div>
+        <div id="settings-gemini-message" class="field-error" role="alert"></div>
+      </div>
+
+      <div class="settings-key-panel">
+        <h3>OpenAI <span class="optional">(voice input, and embeddings if selected above)</span></h3>
+        <div class="settings-status">
+          <span class="classification-badge" id="settings-openai-badge">Checking&hellip;</span>
+          <span id="settings-openai-masked"></span>
+        </div>
+        <div class="settings-key-row">
+          <div class="settings-input-wrapper">
+            <input type="password" id="settings-openai-input" placeholder="sk-..." autocomplete="off" />
+            <button type="button" class="settings-show-toggle" id="settings-openai-show" aria-label="Show key">👁</button>
+          </div>
+          <button type="button" id="settings-openai-save">Save &amp; Verify</button>
+          <button type="button" id="settings-openai-clear" class="secondary" hidden>Clear</button>
+        </div>
+        <div id="settings-openai-message" class="field-error" role="alert"></div>
+      </div>
+    </section>
+
+    <!-- ============ 1. Document upload ============ -->
+    <section class="card" id="tab-panel-upload" aria-labelledby="upload-heading" hidden>
+      <h2 id="upload-heading">Upload course notes</h2>
+      <p class="section-hint">PDF, TXT or Markdown files are supported.</p>
+
+      <form id="upload-form" novalidate>
+        <div class="field">
+          <label for="upload-file">Course notes file</label>
+          <input type="file" id="upload-file" name="file" accept=".pdf,.txt,.md,.markdown" required />
+        </div>
+
+        <div class="field">
+          <label for="upload-topic">Topic <span class="optional">(optional)</span></label>
+          <input type="text" id="upload-topic" name="topic" placeholder="e.g. Spring Boot" maxlength="200" />
+        </div>
+
+        <div id="upload-field-error" class="field-error" role="alert"></div>
+
+        <button type="submit" id="upload-button">Upload</button>
+      </form>
+
+      <div id="upload-status" class="status-region" aria-live="polite"></div>
+    </section>
+
+    <!-- ============ 2. RAG Tutor ============ -->
+    <section class="card" id="tab-panel-tutor" aria-labelledby="tutor-heading" hidden>
+      <h2 id="tutor-heading">Ask your tutor</h2>
+      <div id="tutor-unconfigured-banner" class="status-region status-info" role="status" hidden>
+        Demo Mode: no API key is configured for the selected chat provider, so answers are canned examples, not real AI. Add your key in the <button type="button" class="link-button" data-goto-tab="settings">Settings</button> tab for real answers.
+      </div>
+      <p class="section-hint">Answers are grounded strictly in your uploaded course notes.</p>
+
+      <form id="tutor-form" novalidate>
+        <div class="field">
+          <label for="tutor-question">Your question</label>
+          <textarea id="tutor-question" name="question" rows="3" required
+            placeholder="e.g. Explain dependency injection"></textarea>
+        </div>
+
+        <!-- ============ Optional voice input ============ -->
+        <div class="voice-input" aria-live="polite">
+          <div id="voice-unconfigured-banner" class="status-region status-info" role="status" hidden>
+            Demo Mode: no OpenAI API key is configured, so voice input returns a canned mock transcript. Add your key in the <button type="button" class="link-button" data-goto-tab="settings">Settings</button> tab for real transcription.
+          </div>
+          <button type="button" id="voice-record-button" class="secondary" aria-pressed="false">
+            <span aria-hidden="true">&#127908;</span> Record voice question
+          </button>
+
+          <div id="voice-recording-state" class="voice-status voice-status-recording" hidden>
+            <span class="voice-recording-dot" aria-hidden="true"></span>
+            Recording&hellip; <span id="voice-timer">0:00</span>
+            <button type="button" id="voice-stop-button">Stop</button>
+          </div>
+
+          <div id="voice-review-state" class="voice-status" hidden>
+            <audio id="voice-review-player" controls></audio>
+            <div class="voice-review-actions">
+              <button type="button" id="voice-use-button">Use this recording</button>
+              <button type="button" id="voice-discard-button" class="secondary">Discard</button>
+            </div>
+          </div>
+
+          <div id="voice-uploading-state" class="voice-status" hidden>
+            <span class="spinner" aria-hidden="true"></span> Transcribing&hellip;
+          </div>
+
+          <div id="voice-error" class="field-error" role="alert"></div>
+        </div>
+
+        <div class="field">
+          <label for="tutor-topic">Topic filter <span class="optional">(optional)</span></label>
+          <input type="text" id="tutor-topic" name="topic" placeholder="e.g. Spring Boot" maxlength="200" />
+        </div>
+
+        <div id="tutor-field-error" class="field-error" role="alert"></div>
+
+        <button type="submit" id="tutor-button">Ask</button>
+      </form>
+
+      <div id="tutor-loading" class="loading-region" aria-live="polite" hidden>
+        <span class="spinner" aria-hidden="true"></span> Thinking&hellip;
+      </div>
+
+      <div id="tutor-error" class="status-region status-error" role="alert" hidden></div>
+
+      <div id="tutor-result" hidden>
+        <div class="answer-block">
+          <span id="tutor-confidence" class="confidence-badge"></span>
+          <p id="tutor-answer" class="answer-text"></p>
+        </div>
+
+        <details id="tutor-sources" class="sources-block">
+          <summary id="tutor-sources-summary">Sources</summary>
+          <ul id="tutor-sources-list" class="sources-list"></ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ 3. Flashcard generator ============ -->
+    <section class="card" id="tab-panel-flashcard" aria-labelledby="flashcard-heading" hidden>
+      <h2 id="flashcard-heading">Generate flashcards</h2>
+      <div id="flashcard-unconfigured-banner" class="status-region status-info" role="status" hidden>
+        Demo Mode: no API key is configured for the selected chat provider, so these are example flashcards, not generated from your document. Add your key in the <button type="button" class="link-button" data-goto-tab="settings">Settings</button> tab for real ones.
+      </div>
+      <p class="section-hint">Flashcards are generated only from topics covered in your uploaded notes.</p>
+
+      <form id="flashcard-form" novalidate>
+        <div class="field">
+          <label for="flashcard-topic">Topic</label>
+          <input type="text" id="flashcard-topic" name="topic" placeholder="e.g. RAG" maxlength="200" required />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="flashcard-count">Number of cards</label>
+            <input type="number" id="flashcard-count" name="count" min="1" max="20" value="5" required />
+          </div>
+
+          <div class="field">
+            <label for="flashcard-difficulty">Difficulty</label>
+            <select id="flashcard-difficulty" name="difficulty">
+              <option value="EASY">Easy</option>
+              <option value="MEDIUM" selected>Medium</option>
+              <option value="HARD">Hard</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="flashcard-field-error" class="field-error" role="alert"></div>
+
+        <button type="submit" id="flashcard-button">Generate</button>
+      </form>
+
+      <div id="flashcard-loading" class="loading-region" aria-live="polite" hidden>
+        <span class="spinner" aria-hidden="true"></span> Generating flashcards&hellip;
+      </div>
+
+      <div id="flashcard-error" class="status-region status-error" role="alert" hidden></div>
+
+      <div id="flashcard-viewer" class="flashcard-viewer" hidden>
+        <button type="button" id="flashcard-card" class="flashcard" aria-pressed="false">
+          <span class="flashcard-inner">
+            <span class="flashcard-face flashcard-front">
+              <span class="flashcard-label">Question</span>
+              <span id="flashcard-question-text" class="flashcard-text"></span>
+            </span>
+            <span class="flashcard-face flashcard-back">
+              <span class="flashcard-label">Answer</span>
+              <span id="flashcard-answer-text" class="flashcard-text"></span>
+            </span>
+          </span>
+        </button>
+        <p class="flashcard-hint">Click the card, or press Enter/Space, to flip it.</p>
+
+        <div class="flashcard-nav">
+          <button type="button" id="flashcard-prev">&larr; Previous</button>
+          <span id="flashcard-position" class="flashcard-position" aria-live="polite"></span>
+          <button type="button" id="flashcard-next">Next &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4. Quiz ============ -->
+    <section class="card" id="tab-panel-quiz" aria-labelledby="quiz-heading" hidden>
+      <h2 id="quiz-heading">Take a quiz</h2>
+      <div id="quiz-unconfigured-banner" class="status-region status-info" role="status" hidden>
+        Demo Mode: no API key is configured for the selected chat provider, so this is an example quiz, not generated from your document. Add your key in the <button type="button" class="link-button" data-goto-tab="settings">Settings</button> tab for a real one.
+      </div>
+      <p class="section-hint">Questions are grounded in your uploaded course notes. Correct answers are revealed only after you submit.</p>
+
+      <form id="quiz-form" novalidate>
+        <div class="field">
+          <label for="quiz-topic">Topic</label>
+          <input type="text" id="quiz-topic" name="topic" placeholder="e.g. RAG" maxlength="200" required />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="quiz-count">Number of questions</label>
+            <input type="number" id="quiz-count" name="count" min="1" max="20" value="5" required />
+          </div>
+
+          <div class="field">
+            <label for="quiz-difficulty">Difficulty</label>
+            <select id="quiz-difficulty" name="difficulty">
+              <option value="EASY">Easy</option>
+              <option value="MEDIUM" selected>Medium</option>
+              <option value="HARD">Hard</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="quiz-field-error" class="field-error" role="alert"></div>
+
+        <button type="submit" id="quiz-generate-button">Generate quiz</button>
+      </form>
+
+      <div id="quiz-loading" class="loading-region" aria-live="polite" hidden>
+        <span class="spinner" aria-hidden="true"></span> Generating quiz&hellip;
+      </div>
+
+      <div id="quiz-error" class="status-region status-error" role="alert" hidden></div>
+
+      <div id="quiz-questions-region" hidden>
+        <ol id="quiz-questions-list" class="quiz-questions-list"></ol>
+        <div id="quiz-submit-error" class="field-error" role="alert"></div>
+        <button type="button" id="quiz-submit-button">Submit answers</button>
+      </div>
+
+      <div id="quiz-submitting" class="loading-region" aria-live="polite" hidden>
+        <span class="spinner" aria-hidden="true"></span> Submitting&hellip;
+      </div>
+
+      <div id="quiz-results-region" hidden>
+        <p id="quiz-score-summary" class="quiz-score-summary"></p>
+        <ol id="quiz-results-list" class="quiz-questions-list"></ol>
+        <button type="button" id="quiz-retry-button" class="secondary">Take another quiz</button>
+      </div>
+    </section>
+
+    <!-- ============ 5. Progress / weak topics ============ -->
+    <section class="card" id="tab-panel-progress" aria-labelledby="progress-heading" hidden>
+      <h2 id="progress-heading">Your progress</h2>
+      <p class="section-hint">
+        Weak topics are based on recency-weighted quiz accuracy over at least a
+        few attempts (take quizzes above to build up history).
+      </p>
+
+      <button type="button" id="progress-refresh-button">Refresh</button>
+
+      <div id="progress-loading" class="loading-region" aria-live="polite" hidden>
+        <span class="spinner" aria-hidden="true"></span> Loading progress&hellip;
+      </div>
+
+      <div id="progress-error" class="status-region status-error" role="alert" hidden></div>
+
+      <div id="progress-content" hidden>
+        <div id="progress-recommendation" class="recommendation-block" hidden></div>
+
+        <table class="progress-table">
+          <thead>
+            <tr>
+              <th scope="col">Topic</th>
+              <th scope="col">Accuracy</th>
+              <th scope="col">Questions</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="progress-topics-body"></tbody>
+        </table>
+
+        <p id="progress-empty" class="section-hint" hidden>
+          No quiz history yet &mdash; take a quiz to see progress here.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>Cognify &mdash; grounded answers and flashcards from your own course notes.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
